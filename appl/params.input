@@ -1,0 +1,57 @@
+[TimeLoop]
+DtInitial = 0.01 # [s]
+TEnd = 1.0 # [s]
+
+[Grid]
+LowerLeft = 0 0
+UpperRight = 6.28 6.28
+Cells = 20 20
+
+[Problem]
+Name = test_ff_sincos
+EnableGravity = false
+PrintErrors = true
+EnableInertiaTerms = true
+PenaltyParameter = 1e1       # Start smaller (10 to 100) - reduced from 1e2
+Epsilon = 0.1                # Standard range 0.01 - 0.5 - reduced from 0.4
+IsStationary = false
+
+[Component]
+LiquidDensity = 1.0
+LiquidKinematicViscosity = 0.1
+
+[Assembly]
+NumericDifference.BaseEpsilon = 1e-8
+
+[FreeFlow]
+EnableDilatationTerm = true
+
+[Newton]
+MaxSteps = 20                # Increased from 15
+TargetSteps = 4
+MaxRelativeShift = 1e-8
+# Important: Use both residual and shift criteria for robustness
+SatisfyResidualAndShiftCriterion = true    # Changed from false - important for stiff split-step
+EnableAbsoluteResidualCriterion = true
+# Relax absolute residual to account for penalty-projection scaling differences
+MaxAbsoluteResidual = 1e-9
+
+[Vtk]
+WriteFaceData = false
+AddProcessRank = false
+
+[Flux]
+UpwindWeight = 0.5
+
+[LinearSolver]
+Type = restartedflexiblegmressolver
+Verbosity = 1
+GMResRestart = 50
+
+[LinearSolver.Preconditioner]
+Type = uzawa
+Verbosity = 1
+Iterations = 5
+
+[SpatialParams]
+Temperature = 298.0
